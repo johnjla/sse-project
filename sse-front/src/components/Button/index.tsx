@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-	onClick: () => void;
+	onClick?: () => void;
 	children: React.ReactNode;
 }
 

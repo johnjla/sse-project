@@ -9,7 +9,7 @@ export interface Message {
     timestamp: string;
 }
 
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 async function fetchMessages(): Promise<Message[]> {
     const response = await fetch(`${API_BASE_URL}/messages`);
