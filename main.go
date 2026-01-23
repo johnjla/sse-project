@@ -58,7 +58,24 @@ func (b *Broker) listen() {
 	}
 }
 
-// --- 3. HANDLERS (LAS FUNCIONES DE LOS ENDPOINTS) ---
+// --- 3. CORS MIDDLEWARE ---
+
+func cors(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+
+		next(w, r)
+	}
+}
+
+// --- 4. HANDLERS (LAS FUNCIONES DE LOS ENDPOINTS) ---
 
 // Handler para AGREGAR un mensaje (POST)
 func createMessageHandler(broker *Broker) http.HandlerFunc {
@@ -131,10 +148,10 @@ func main() {
 	http.Handle("/stream", broker)
 
 	// Endpoint 2: Consultar historial (GET)
-	http.HandleFunc("/messages", getMessagesHandler)
+	http.HandleFunc("/messages", cors(getMessagesHandler))
 
 	// Endpoint 3: Agregar nuevo mensaje (POST)
-	http.HandleFunc("/add", createMessageHandler(broker))
+	http.HandleFunc("/add", cors(createMessageHandler(broker)))
 
 	fmt.Println("Servidor iniciado en http://localhost:8080")
 	http.ListenAndServe(":8080", nil)
